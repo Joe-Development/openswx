@@ -340,8 +340,9 @@ export class Viewport {
   // planes show translucent unless hidden (the item's own Hide, or View > Planes off); shownPlanes: shown anyway for now.
   // While a sketch is open SOLIDWORKS draws no planes (not even the sketch's own) unless one is shown on purpose.
   planeVisible(n, g) { return this.shownPlanes.has(n) || (!this.activeSketch && !this.planesOff && !g.userData.hidden); }
-  showPlanes(names) { this.shownPlanes = new Set(names); for (const [n, g] of this.planeObjs) g.visible = this.planeVisible(n, g); this.dirty = true; }
-  togglePlanes() { this.planesOff = !this.planesOff; this.showPlanes([...this.shownPlanes]); }
+  _updatePlaneVisibility() { for (const [n, g] of this.planeObjs) g.visible = this.planeVisible(n, g); this.dirty = true; }
+  showPlanesForPick(names) { this.shownPlanes = new Set(names); this._updatePlaneVisibility(); }
+  togglePlanes() { this.planesOff = !this.planesOff; this._updatePlaneVisibility(); }
 
   setPreview(mesh) {
     this._clear(this.groups.preview);

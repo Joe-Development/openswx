@@ -25,6 +25,8 @@ formats or commands; files are migrated automatically and the change is listed h
 
 ### Fixed
 
+- Hiding one of the standard planes now sticks. Clicking a plane in the FeatureManager no longer shows it for
+  good, and a plane hidden this way stays hidden after the part is saved and reopened.
 - Windows: closing the app with its own close button could end in a crash ("Unhandled Exception:
   Python.Runtime.InternalPythonnetException ... InvalidAsynchronousStateException") instead of a clean exit.
 - Closing the window while the splash screen was still showing printed an error.
