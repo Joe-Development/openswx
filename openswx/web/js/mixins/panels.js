@@ -5,6 +5,7 @@ import { el, escapeHtml, UNITS } from "../propman.js";
 import { SHORTCUTS, DEFAULT_KEYS } from "../keys.js";
 import { $ } from "../lib/dom.js";
 import { cap, massHtml } from "../lib/helpers.js";
+import { dragPanel } from "../lib/drag.js";
 
 const MIXIN = {
   // Instant3D: an arrow handle on the extrude preview; dragging it sets the depth (as in SOLIDWORKS)
@@ -279,7 +280,7 @@ const MIXIN = {
     this.modal("Section View", `<div class="field"><label>Section plane</label><select id="svp"><option>Front</option><option>Top</option><option>Right</option>
       ${(this.model.features || []).filter((f) => f.type === "plane").map((f) => `<option>${escapeHtml(f.name)}</option>`).join("")}</select></div>
       <div class="field"><label>Offset (mm)</label><input id="svo" type="range" min="${-ext}" max="${ext}" step="0.5" value="0" style="width:100%"></div>
-      <label class="pm-check"><input id="svf" type="checkbox"> Flip side</label><p id="sva"></p>`, () => {}, "section");
+      <label class="pm-check"><input id="svf" type="checkbox"> Flip side</label><p id="sva"></p>`, () => {}, "section", "section-view");
     const foot = document.querySelector("#modal-box .mb-foot");
     if (foot) { const b = el("button", "", "Remove Section"); b.onclick = () => { this.vp.setSection(null); $("#modal").classList.add("hidden"); }; foot.prepend(b); }
     for (const id of ["#svp", "#svo", "#svf"]) $(id).oninput = upd;
