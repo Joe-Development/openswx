@@ -63,6 +63,13 @@
   width: 18px;
   height: 18px;
 }
+.mb-title.mb-drag {
+  cursor: grab;
+  touch-action: none;
+}
+#modal-box.dragging .mb-title.mb-drag {
+  cursor: grabbing;
+}
 .mb-body {
   padding: 14px;
   max-height: 70vh;

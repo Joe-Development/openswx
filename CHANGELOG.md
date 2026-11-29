@@ -6,6 +6,11 @@ formats or commands; files are migrated automatically and the change is listed h
 
 ## Unreleased
 
+### Added
+
+- The Section View dialog can be dragged by its title bar, out of the way of the part, and it opens where
+  you last put it.
+
 ### Changed
 
 - Saving an assembly saves each of its parts to its own `.oswprt` file beside the `.oswasm` (or to the file the part

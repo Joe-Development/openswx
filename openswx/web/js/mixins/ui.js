@@ -5,6 +5,7 @@ import { el, escapeHtml, SPECS } from "../propman.js";
 import { menuTree, renderMenu } from "../more.js";
 import { $ } from "../lib/dom.js";
 import { cap } from "../lib/helpers.js";
+import { dragPanel } from "../lib/drag.js";
 
 const MIXIN = {
   renderTitle() {
@@ -468,14 +469,16 @@ const MIXIN = {
     $("#lp-filter").classList.toggle("hidden", p !== "tree");
   },
 
-  modal(title, body, onOK, ic = "help") {
+  modal(title, body, onOK, ic = "help", drag = null) {
     const box = $("#modal-box");
+    box.style.position = ""; box.style.left = ""; box.style.top = ""; box.classList.remove("dragging");
     box.innerHTML = `<div class="mb-title">${icon(ic)}<span>${escapeHtml(title)}</span></div><div class="mb-body">${body}</div><div class="mb-foot"></div>`;
     const foot = box.querySelector(".mb-foot");
     const close = () => $("#modal").classList.add("hidden");
     if (onOK) { const ok = el("button", "btn primary", "OK"); ok.onclick = async () => { try { await onOK(); close(); } catch { /* toast shown */ } }; foot.append(ok); }
     const c = el("button", "btn", onOK ? "Cancel" : "Close"); c.onclick = close; foot.append(c);
     $("#modal").classList.remove("hidden");
+    if (drag) dragPanel(box, box.querySelector(".mb-title"), drag);
     box.onkeydown = (e) => { e.stopPropagation(); if (e.key === "Enter" && onOK) foot.querySelector(".primary").click(); if (e.key === "Escape") close(); };
     setTimeout(() => box.querySelector("input")?.focus());
   },
