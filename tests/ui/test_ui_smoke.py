@@ -504,6 +504,78 @@ def test_save_on_a_never_saved_part_is_save_as(page, tmp_path):
     assert not page.evaluate("T.open()") and target.stat().st_mtime_ns > before - 10**9
 
 
+def test_hiding_planes_sticks(page, tmp_path):
+    """Issue 53: a plane hidden in the tree stays hidden until Show."""
+    plane_row = lambda name: page.locator("#tree .t-row", has_text=name).first  # noqa: E731
+    hide_show = lambda: page.locator("#ctxmenu .cx-item", has_text="Hide / Show").click()  # noqa: E731
+    page.evaluate("async () => { T.close(); await T.run('new_part', {name: 'Planes'}); await window.app.refresh(); }")
+    assert page.evaluate("[...window.app.vp.planeObjs].map(([n, g]) => [n, g.visible])") == \
+        [["Front", True], ["Top", True], ["Right", True]]
+
+    plane_row("Front Plane").click()
+    plane_row("Front Plane").click(button="right")
+    hide_show()
+    page.wait_for_function("window.app.mesh.planes.find(p => p.name === 'Front')?.hidden === true")
+    assert page.evaluate("window.app.vp.planeObjs.get('Front').visible") is False
+
+    plane_row("Top Plane").click()
+    assert page.evaluate("window.app.vp.planeObjs.get('Front').visible") is False
+    assert page.evaluate("window.app.vp.planeObjs.get('Top').visible") is True
+
+    page.evaluate("async () => { window.app.meshVersion = -1; await window.app.refresh(); }")
+    assert page.evaluate("window.app.vp.planeObjs.get('Front').visible") is False
+
+    path = (tmp_path / "Planes.oswprt").as_posix()
+    page.evaluate("""async (path) => { await T.run('save_part', {path});
+        await T.run('close_document', {name: 'Planes'}); await T.run('open_part', {path}); await window.app.refresh(); }""", path)
+    assert page.evaluate("window.app.mesh.planes.find(p => p.name === 'Front').hidden") is True
+    assert page.evaluate("window.app.vp.planeObjs.get('Front').visible") is False
+
+    plane_row("Front Plane").click(button="right")
+    hide_show()
+    page.wait_for_function("window.app.mesh.planes.find(p => p.name === 'Front')?.hidden === false")
+    assert page.evaluate("window.app.vp.planeObjs.get('Front').visible") is True
+
+
+def test_plane_visibility_with_planes_off_and_a_reference_plane(page):
+    """Issue 53: the three planes hide one by one and View > Planes off and on forgets none of them, the sketch
+    plane picker shows them only while it runs, and a reference plane hides and shows like the standard ones."""
+    plane_row = lambda name: page.locator("#tree .t-row", has_text=name).first  # noqa: E731
+    hide_show = lambda: page.locator("#ctxmenu .cx-item", has_text="Hide / Show").click()  # noqa: E731
+    visible = "Object.fromEntries([...window.app.vp.planeObjs].map(([n, g]) => [n, g.visible]))"
+    page.evaluate("async () => { T.close(); await T.run('new_part', {name: 'Planes2'}); await window.app.refresh(); }")
+    for p in ["Front", "Top", "Right"]:
+        plane_row(f"{p} Plane").click()
+        plane_row(f"{p} Plane").click(button="right")
+        hide_show()
+        page.wait_for_function(f"window.app.mesh.planes.find(x => x.name === '{p}')?.hidden === true")
+    assert page.evaluate(visible) == {"Front": False, "Top": False, "Right": False}
+
+    page.evaluate("window.app.vp.togglePlanes()")
+    assert page.evaluate(visible) == {"Front": False, "Top": False, "Right": False}
+    page.evaluate("window.app.vp.togglePlanes()")
+    assert page.evaluate(visible) == {"Front": False, "Top": False, "Right": False}
+
+    page.evaluate("window.app.startPlanePick()")
+    assert page.evaluate(visible) == {"Front": True, "Top": True, "Right": True}
+    page.evaluate("window.app.endPlanePick()")
+    assert page.evaluate(visible) == {"Front": False, "Top": False, "Right": False}
+
+    page.evaluate("async () => { await T.run('reference_plane', {reference: 'Front', offset: 40}); await window.app.refresh(); }")
+    plane_row("Plane1").click(button="right")
+    hide_show()
+    page.wait_for_function("window.app.mesh.planes.find(x => x.name === 'Plane1')?.hidden === true")
+    assert page.evaluate(visible)["Plane1"] is False
+    plane_row("Plane1").click()
+    assert page.evaluate(visible)["Plane1"] is True
+    page.evaluate("window.app.setSelection([])")
+    assert page.evaluate(visible)["Plane1"] is False
+    plane_row("Plane1").click(button="right")
+    hide_show()
+    page.wait_for_function("window.app.mesh.planes.find(x => x.name === 'Plane1')?.hidden === false")
+    assert page.evaluate(visible)["Plane1"] is True
+
+
 def test_no_script_errors(page):
     assert page.errors == []
 

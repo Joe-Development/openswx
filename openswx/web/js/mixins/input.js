@@ -336,7 +336,9 @@ const MIXIN = {
 
   setSelection(list) {
     this.selection = list;
-    this.vp.setSelection(list.filter((s) => ["face", "edge", "sketch", "plane", "axis", "point", "csys", "curve"].includes(s.kind)));
+    const kinds = ["face", "edge", "sketch", "plane", "axis", "point", "csys", "curve"];
+    this.vp.setSelection(list.filter((s) => kinds.includes(s.kind) || (s.kind === "feature" && s.type === "plane"))
+      .map((s) => (s.kind === "feature" ? { kind: "plane", id: s.id } : s)));
     if (!this.sk.active) this.vp.setTemp(list.filter((s) => s.kind === "vertex").map((s) => ({ pts: s.point, point: true, color: 0x2f7be0, size: 10 })));
     this.renderTree();
     this.syncFeatureHighlight();

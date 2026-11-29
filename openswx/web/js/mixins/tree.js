@@ -492,7 +492,9 @@ const MIXIN = {
 
   togglePlane(name) {
     const p = (this.mesh?.planes || []).find((x) => x.name === name);
-    return this.run("set_feature_visibility", { name, hidden: !(p && p.hidden) });
+    const hidden = !(p && p.hidden);
+    if (hidden) this.setSelection(this.selection.filter((s) => !((s.kind === "plane" || s.kind === "feature") && s.id === name)));
+    return this.run("set_feature_visibility", { name, hidden });
   },
 
   rollbar(tree, feats, rollIndex) {
@@ -606,14 +608,12 @@ const MIXIN = {
       if (kind !== "feature" && this.pm.accept({ kind: "feature", id: f.name, label: f.name, value: f.name })) return;
       return;
     }
-    if (f.type === "plane") this.vp.showPlanes([f.name]);
     this.setSelection(e.ctrlKey ? [...this.selection, { kind: "feature", id: f.name, type: f.type }] : [{ kind: "feature", id: f.name, type: f.type }]);
     if (!e.ctrlKey) this.treeToolbar(f, e);
   },
 
   treePick(pick, e) {
     if (this.pm.active && this.pm.accept(pick)) return;
-    this.vp.showPlanes([pick.id]);
     this.setSelection(e.ctrlKey ? [...this.selection, pick] : [pick]);
   },
 

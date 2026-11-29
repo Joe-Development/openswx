@@ -139,13 +139,13 @@ const MIXIN = {
   },
 
   startPlanePick() {
-    this.awaitPlane = true; this.vp.showPlanes(["Front", "Top", "Right"]);
+    this.awaitPlane = true; this.vp.showPlanesForPick(["Front", "Top", "Right"]);
     this.vp.setView("trimetric"); this.vp.zoomFit();
     this.prompt("Select a plane on which to create a sketch for the entity (or a planar face).");
     this.renderConfirm();
   },
 
-  endPlanePick() { this.awaitPlane = false; this.vp.showPlanes([]); this.prompt(""); },
+  endPlanePick() { this.awaitPlane = false; this.vp.showPlanesForPick([]); this.prompt(""); },
 
   async planePicked(pick) {
     if (!pick) return;
@@ -169,7 +169,7 @@ const MIXIN = {
     this.hideFeatureDims();
     if (this.sk.active && this.sk.name !== name) await this.exitSketch(true);
     this.sk.enter(name); this.tab = "Sketch"; this.setSelection([]);
-    this.vp.setHover(null); this.vp.showPlanes([]);
+    this.vp.setHover(null); this.vp.showPlanesForPick([]);
     await this.loadSketch();
     this.vp.setMesh(this.mesh);
     const ov = (this.mesh.sketches || []).find((s) => s.name === name);
